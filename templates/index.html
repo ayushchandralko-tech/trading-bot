@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binance Futures Testnet Trading Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-buy {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-sell {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .order-response {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .order-response h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .order-response table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .order-response td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .order-response td:first-child {
+            font-weight: 600;
+            color: #555;
+            width: 40%;
+        }
+
+        .account-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .account-info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .account-info-item .label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .account-info-item .value {
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Binance Futures Testnet Trading Bot</h1>
+            <p>Place orders on Binance Futures Testnet (USDT-M)</p>
+        </div>
+
+        <!-- Connection Test Card -->
+        <div class="card">
+            <h2>🔌 Connection Status</h2>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="testConnection()">Test Connection</button>
+                <button class="btn btn-secondary" onclick="getAccountInfo()">Get Account Info</button>
+            </div>
+            <div id="connectionStatus" class="status"></div>
+            <div id="accountInfo" class="account-info" style="display: none;"></div>
+        </div>
+
+        <!-- Order Form Card -->
+        <div class="card">
+            <h2>📊 Place Order</h2>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label for="symbol">Trading Symbol</label>
+                    <input type="text" id="symbol" name="symbol" value="BTCUSDT" placeholder="e.g., BTCUSDT" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="side">Side</label>
+                        <select id="side" name="side" required>
+                            <option value="BUY">BUY</option>
+                            <option value="SELL">SELL</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order_type">Order Type</label>
+                        <select id="order_type" name="order_type" required onchange="togglePriceField()">
+                            <option value="MARKET">MARKET</option>
+                            <option value="LIMIT">LIMIT</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quantity">Quantity</label>
+                        <input type="number" id="quantity" name="quantity" step="0.0001" min="0.0001" value="0.001" required>
+                    </div>
+
+                    <div class="form-group hidden" id="priceGroup">
+                        <label for="price">Price</label>
+                        <input type="number" id="price" name="price" step="0.01" min="0.01" placeholder="Required for LIMIT orders">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-buy" onclick="placeOrder('BUY')">Place BUY Order</button>
+                    <button type="button" class="btn btn-sell" onclick="placeOrder('SELL')">Place SELL Order</button>
+                </div>
+            </form>
+
+            <div id="orderStatus" class="status"></div>
+            <div id="orderResponse" class="order-response">
+                <h3>Order Response</h3>
+                <table id="responseTable"></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePriceField() {
+            const orderType = document.getElementById('order_type').value;
+            const priceGroup = document.getElementById('priceGroup');
+            const priceInput = document.getElementById('price');
+            
+            if (orderType === 'LIMIT') {
+                priceGroup.classList.remove('hidden');
+                priceInput.required = true;
+            } else {
+                priceGroup.classList.add('hidden');
+                priceInput.required = false;
+            }
+        }
+
+        function showStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = 'status ' + type;
+            element.style.display = 'block';
+            
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        async function testConnection() {
+            try {
+                showStatus('connectionStatus', 'Testing connection...', 'info');
+                
+                const response = await fetch('/api/test-connection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus('connectionStatus', `✓ ${data.message} - Balance: ${data.balance} USDT`, 'success');
+                } else {
+                    showStatus('connectionStatus', `✗ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus('connectionStatus', `✗ Connection failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function getAccountInfo() {
+            try {
+                showStatus('connectionStatus', 'Fetching account info...', 'info');
+                
+                const response = await fetch('/api/account-info');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const account = data.account;
+                    const accountInfoDiv = document.getElementById('accountInfo');
+                    accountInfoDiv.innerHTML = `
+                        <div class="account-info-item">
+                            <div class="label">Total Balance</div>
+                            <div class="value">${account.totalWalletBalance} USDT</div>
+                        </div>
+                        <div class="account-info-item">
+                            <div class="label">Available Balance</div>
+                            <div class="value">${account.availableBalance} USDT</div>
+                        </div>
+                        <div class="account-info-item">
+                            <div class="label">Total Unrealized PNL</div>
+                            <div class="value">${account.totalUnrealizedProfit} USDT</div>
+                        </div>
+                    `;
+                    accountInfoDiv.style.display = 'grid';
+                    showStatus('connectionStatus', '✓ Account info retrieved', 'success');
+                } else {
+                    showStatus('connectionStatus', `✗ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus('connectionStatus', `✗ Failed to get account info: ${error.message}`, 'error');
+            }
+        }
+
+        async function placeOrder(side) {
+            const symbol = document.getElementById('symbol').value.toUpperCase();
+            const orderType = document.getElementById('order_type').value;
+            const quantity = document.getElementById('quantity').value;
+            const price = document.getElementById('price').value;
+
+            // Update side select to match button
+            document.getElementById('side').value = side;
+
+            if (!symbol || !quantity) {
+                showStatus('orderStatus', 'Please fill in all required fields', 'error');
+                return;
+            }
+
+            if (orderType === 'LIMIT' && !price) {
+                showStatus('orderStatus', 'Price is required for LIMIT orders', 'error');
+                return;
+            }
+
+            const orderData = {
+                symbol: symbol,
+                side: side,
+                order_type: orderType,
+                quantity: quantity,
+                price: orderType === 'LIMIT' ? price : null
+            };
+
+            try {
+                showStatus('orderStatus', 'Placing order...', 'info');
+                
+                const response = await fetch('/api/place-order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(orderData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus('orderStatus', '✓ Order placed successfully!', 'success');
+                    displayOrderResponse(data.order);
+                } else {
+                    showStatus('orderStatus', `✗ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus('orderStatus', `✗ Order failed: ${error.message}`, 'error');
+            }
+        }
+
+        function displayOrderResponse(order) {
+            const responseDiv = document.getElementById('orderResponse');
+            const table = document.getElementById('responseTable');
+            
+            table.innerHTML = `
+                <tr><td>Order ID</td><td>${order.orderId}</td></tr>
+                <tr><td>Symbol</td><td>${order.symbol}</td></tr>
+                <tr><td>Side</td><td>${order.side}</td></tr>
+                <tr><td>Type</td><td>${order.type}</td></tr>
+                <tr><td>Quantity</td><td>${order.quantity}</td></tr>
+                <tr><td>Price</td><td>${order.price || 'N/A'}</td></tr>
+                <tr><td>Status</td><td>${order.status}</td></tr>
+                <tr><td>Executed Qty</td><td>${order.executedQty}</td></tr>
+                <tr><td>Avg Price</td><td>${order.avgPrice || 'N/A'}</td></tr>
+                <tr><td>Client Order ID</td><td>${order.clientOrderId}</td></tr>
+            `;
+            
+            responseDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
